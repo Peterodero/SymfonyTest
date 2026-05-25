@@ -1,0 +1,11 @@
+# config/routes.yaml
+# Load all controller routes and prefix them with /api/v1
+# In Symfony, routes are defined via PHP attributes (#[Route]) on controller methods.
+# This file just loads them all under a common prefix.
+
+controllers:
+    resource:
+        path: ../src/Controller/
+        namespace: App\Controller
+    type: attribute
+    prefix: /api/v1

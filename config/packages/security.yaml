@@ -1,0 +1,66 @@
+# config/packages/security.yaml
+# AfyaBridge Patient Backend - Security Configuration
+#
+# KEY SYMFONY CONCEPTS HERE:
+# - password_hashers: tells Symfony HOW to hash passwords (bcrypt)
+# - providers: WHERE to load users from (our DB via UserRepository)
+# - firewalls: WHICH routes are protected and HOW (JWT stateless)
+# - access_control: WHICH roles can access WHICH URL patterns
+
+security:
+    # ─── Password Hashing ───────────────────────────────────────────────
+    # Equivalent to bcrypt in the Node.js app.
+    # 'auto' lets Symfony pick the best algorithm (bcrypt/argon2i).
+    password_hashers:
+        App\Entity\User:
+            algorithm: auto
+            cost: 12          # bcrypt cost factor (same as the Node app's bcrypt rounds)
+
+    # ─── User Provider ──────────────────────────────────────────────────
+    # Tells Symfony how to load a User from the DB.
+    # 'identifier' = the field used for login (we support both email and phone,
+    # so we handle that manually in AuthController — here we just set a default).
+    providers:
+        app_user_provider:
+            entity:
+                class: App\Entity\User
+                property: email   # default; phone login is handled in AuthController
+
+    # ─── Firewalls ──────────────────────────────────────────────────────
+    # A firewall = a set of rules for a URL pattern.
+    firewalls:
+        dev:
+            pattern: ^/(_(profiler|wdt)|css|images|js)/
+            security: false
+
+        # Public auth routes — no JWT required
+        auth:
+            pattern: ^/api/v\d+/auth
+            stateless: true          # No session cookies; each request is self-contained
+            security: false          # Let AuthController handle its own validation
+
+        # M-Pesa callback — Safaricom calls this directly, no auth
+        mpesa_callback:
+            pattern: ^/api/v\d+/wallet/deposit/mpesa/callback
+            stateless: true
+            security: false
+
+        # Health check — public
+        health:
+            pattern: ^/health
+            security: false
+
+        # All other API routes — JWT required
+        api:
+            pattern: ^/api
+            stateless: true
+            provider: app_user_provider
+            jwt: ~                   # Use LexikJwtAuthenticationBundle
+
+    # ─── Access Control ─────────────────────────────────────────────────
+    # Fine-grained URL → role rules (firewall is the first gate, this is second).
+    access_control:
+        - { path: ^/api/v\d+/auth, roles: PUBLIC_ACCESS }
+        - { path: ^/api/v\d+/admin, roles: ROLE_ADMIN }
+        - { path: ^/api, roles: ROLE_PATIENT }
+        - { path: ^/health, roles: PUBLIC_ACCESS }

@@ -1,0 +1,42 @@
+# config/packages/doctrine.yaml
+# Doctrine is Symfony's ORM — equivalent to Sequelize in the Node app.
+# Entities (PHP classes) map to database tables.
+
+doctrine:
+    dbal:
+        url: '%env(resolve:DATABASE_URL)%'
+        # TiDB is MySQL-compatible; use the mysql driver
+        driver: pdo_mysql
+        charset: utf8mb4
+        default_table_options:
+            charset: utf8mb4
+            collate: utf8mb4_unicode_ci
+
+    orm:
+        auto_generate_proxy_classes: true
+        naming_strategy: doctrine.orm.naming_strategy.underscore_number_aware
+        auto_mapping: true
+        mappings:
+            App:
+                type: attribute        # Use PHP 8 attributes (#[ORM\Entity]) instead of annotations/XML
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Entity'
+                prefix: 'App\Entity'
+                alias: App
+
+when@test:
+    doctrine:
+        dbal:
+            dbname_suffix: '_test%env(default::TEST_TOKEN)%'
+
+when@prod:
+    doctrine:
+        orm:
+            auto_generate_proxy_classes: false
+            proxy_dir: '%kernel.build_dir%/doctrine/orm/Proxies'
+            query_cache_driver:
+                type: pool
+                pool: doctrine.system_cache_pool
+            result_cache_driver:
+                type: pool
+                pool: doctrine.result_cache_pool

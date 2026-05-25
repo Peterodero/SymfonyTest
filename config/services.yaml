@@ -1,0 +1,43 @@
+# config/services.yaml
+#
+# SYMFONY CONCEPT: The Service Container is Symfony's dependency injection system.
+# It automatically discovers and wires services (classes in src/) together.
+# You rarely need to manually configure services — autowiring handles it.
+
+parameters:
+    api_version: '%env(default:v1:API_VERSION)%'
+
+services:
+    # Default configuration: autowire + autoconfigure applies to ALL classes in src/
+    # - autowire: automatically inject constructor dependencies by type hint
+    # - autoconfigure: automatically tag services (event listeners, commands, etc.)
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    # Load all classes in src/ as services
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/DependencyInjection/'
+            - '../src/Entity/'
+            - '../src/Kernel.php'
+
+    # ─── JWT Event Listeners ───────────────────────────────────────────────────
+    # Wire our custom JWT error responses to LexikJwt's events.
+    # Equivalent to the middleware error handling in the Node app.
+
+    App\EventListener\JwtEventListener:
+        tags:
+            - name: kernel.event_listener
+              event: lexik_jwt_authentication.on_authentication_failure
+              method: onAuthenticationFailure
+            - name: kernel.event_listener
+              event: lexik_jwt_authentication.on_jwt_expired
+              method: onJwtExpired
+            - name: kernel.event_listener
+              event: lexik_jwt_authentication.on_jwt_invalid
+              method: onJwtInvalid
+            - name: kernel.event_listener
+              event: lexik_jwt_authentication.on_jwt_not_found
+              method: onJwtNotFound
