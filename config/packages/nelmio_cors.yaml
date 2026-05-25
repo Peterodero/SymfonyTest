@@ -1,0 +1,19 @@
+nelmio_cors:
+  defaults:
+    origin_regex: true
+    allow_origin: ['%env(CORS_ALLOW_ORIGIN)%']
+    allow_credentials: false
+    allow_methods: ['GET', 'OPTIONS', 'POST', 'PUT', 'PATCH', 'DELETE']
+    allow_headers: ['Content-Type', 'Authorization', 'X-Requested-With']
+    max_age: 3600
+    expose_headers: ['Content-Range']
+
+  paths:
+    '^/api/':
+      origin_regex: true
+      allow_origin: ['%env(CORS_ALLOW_ORIGIN)%']
+      allow_credentials: false
+      allow_methods: ['GET', 'OPTIONS', 'POST', 'PUT', 'PATCH', 'DELETE']
+      allow_headers: ['Content-Type', 'Authorization', 'X-Requested-With']
+      max_age: 3600
+      expose_headers: ['Content-Range']

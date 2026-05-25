@@ -1,0 +1,10 @@
+# JWT Keys
+
+To generate JWT keys, run:
+
+```bash
+openssl genpkey -algorithm RSA -out private.pem -pkeyopt rsa_keygen_bits:2048
+openssl pkey -in private.pem -pubout -out public.pem
+```
+
+Then place private.pem and public.pem in this directory.

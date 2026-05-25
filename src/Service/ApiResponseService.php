@@ -5,55 +5,62 @@ namespace App\Service;
 use Symfony\Component\HttpFoundation\JsonResponse;
 
 /**
- * ApiResponseService — Symfony equivalent of the Node app's utils/response.js.
- *
- * Centralizes all JSON response formatting so every endpoint returns
- * a consistent shape: { success, data, message, error }.
- *
- * SYMFONY CONCEPT: Services are reusable PHP classes registered in the
- * dependency injection container. You inject them into controllers via
- * the constructor. No manual `require()` needed — Symfony wires it automatically.
+ * ApiResponseService — Standardized JSON response formatter.
+ * All API endpoints use this to ensure consistency.
  */
 class ApiResponseService
 {
     /**
-     * Success response — equivalent to successResponse() in Node.
+     * Success response.
      *
-     * Shape: { "success": true, "message": "...", "data": {...} }
+     * @param mixed  $data    Response payload
+     * @param string $message Success message
+     * @param int    $status  HTTP status code (default 200)
+     *
+     * @return JsonResponse
      */
-    public function success(mixed $data, string $message = 'Success', int $statusCode = 200): JsonResponse
+    public function success(mixed $data = null, string $message = 'Success', int $status = 200): JsonResponse
     {
         return new JsonResponse([
-            'success' => true,
+            'status'  => true,
             'message' => $message,
             'data'    => $data,
-        ], $statusCode);
+        ], $status);
     }
 
     /**
-     * Error response — equivalent to errorResponse() in Node.
+     * Error response.
      *
-     * Shape: { "success": false, "error": { "code": "...", "message": "...", "details": ... } }
+     * @param string $message Error message
+     * @param int    $code    HTTP status code
+     * @param string $errorCode Internal error code for frontend
+     *
+     * @return JsonResponse
      */
-    public function error(
-        string $message,
-        int $statusCode = 400,
-        string $code = 'ERROR',
-        mixed $details = null
-    ): JsonResponse {
-        $body = [
-            'success' => false,
-            'error'   => [
-                'code'      => $code,
-                'message'   => $message,
-                'timestamp' => (new \DateTime())->format(\DateTime::ATOM),
-            ],
-        ];
+    public function error(string $message, int $code = 400, string $errorCode = 'ERROR'): JsonResponse
+    {
+        return new JsonResponse([
+            'status'    => false,
+            'message'   => $message,
+            'errorCode' => $errorCode,
+            'data'      => null,
+        ], $code);
+    }
 
-        if ($details !== null) {
-            $body['error']['details'] = $details;
-        }
-
-        return new JsonResponse($body, $statusCode);
+    /**
+     * Validation error response.
+     *
+     * @param array $errors Field-level errors
+     *
+     * @return JsonResponse
+     */
+    public function validationError(array $errors): JsonResponse
+    {
+        return new JsonResponse([
+            'status'    => false,
+            'message'   => 'Validation failed',
+            'errorCode' => 'VALIDATION_ERROR',
+            'data'      => ['errors' => $errors],
+        ], 422);
     }
 }
